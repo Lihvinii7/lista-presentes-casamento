@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lisandro & Laryssa — Lista de Presentes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(180deg, #FAF5FF 0%, #F0F9FF 55%, #FFFFFF 100%);
+    }
+    .font-editorial {
+      font-family: 'Cormorant Garamond', serif;
+    }
+    .hero-overlay {
+      background: linear-gradient(
+        135deg,
+        rgba(88, 28, 135, 0.72) 0%,
+        rgba(126, 34, 206, 0.52) 48%,
+        rgba(14, 116, 144, 0.68) 100%
+      );
+    }
+  </style>
+</head>
+<body class="text-slate-700 antialiased flex flex-col min-h-screen">
+
+  <!-- HERO COM FOTO DO CASAL -->
+  <header id="hero-casal" class="relative min-h-[420px] md:min-h-[480px] flex items-center justify-center text-center px-4 py-16 overflow-hidden bg-gradient-to-br from-purple-200 via-sky-100 to-white">
+    <img id="img-fundo-casal" src="casal-capa.jpg" alt="Lisandro & Laryssa"
+      onerror="this.style.display='none'"
+      class="absolute inset-0 w-full h-full object-cover object-center" />
+    <div class="hero-overlay absolute inset-0"></div>
+
+    <div class="relative z-10 max-w-2xl mx-auto bg-white/85 backdrop-blur-md px-6 py-9 md:px-10 md:py-11 rounded-[2rem] shadow-2xl border border-white/80">
+      <p class="text-xs font-bold tracking-[0.22em] uppercase text-purple-700 mb-2">
+        Lista de Presentes de Casamento
+      </p>
+      <h1 class="font-editorial text-5xl md:text-6xl font-bold text-purple-950 leading-tight mb-3">
+        Lisandro & Laryssa
+      </h1>
+      <div class="w-20 h-[2px] bg-gradient-to-r from-purple-400 via-sky-400 to-purple-400 mx-auto my-4"></div>
+      <p class="text-slate-600 text-sm md:text-base max-w-lg mx-auto mb-7 leading-relaxed">
+        Celebrar com você já é o nosso maior presente. Escolha um item da nossa lista ou envie uma contribuição de qualquer valor para o nosso lar.
+      </p>
+      <button onclick="abrirModalDoacao()"
+        class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 via-purple-500 to-sky-500 hover:brightness-105 text-white font-bold text-sm shadow-lg shadow-purple-500/25 transition cursor-pointer">
+        <span>💜 Fazer uma Doação / Valor Livre</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- VITRINE -->
+  <main class="max-w-6xl mx-auto px-4 py-10 flex-1 w-full">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-8 bg-white/90 backdrop-blur p-4 rounded-2xl shadow-sm border border-purple-100">
+      <div class="flex items-center gap-2">
+        <button onclick="filtrar('todos')" id="btn-todos"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-purple-600 text-white shadow-sm transition cursor-pointer">
+          Todos
+        </button>
+        <button onclick="filtrar('disponiveis')" id="btn-disponiveis"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-sky-100/80 text-sky-800 hover:bg-sky-100 transition cursor-pointer">
+          Disponíveis
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label for="ordenar" class="text-xs font-semibold text-slate-500 hidden sm:inline">Ordenar:</label>
+        <select id="ordenar" onchange="renderizarLista()"
+          class="px-4 py-2 rounded-xl text-sm border border-purple-200 bg-white text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-purple-400 cursor-pointer">
+          <option value="menor">Menor valor</option>
+          <option value="maior">Maior valor</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- GRID DE PRESENTES -->
+    <div id="grid-presentes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+      <p class="col-span-full text-center text-slate-400 py-12">Carregando lista de presentes...</p>
+    </div>
+  </main>
+
+  <!-- RODAPÉ -->
+  <footer class="py-8 text-center text-xs text-slate-500 border-t border-purple-100 bg-white/80">
+    <p class="font-editorial text-lg text-purple-900 font-semibold mb-1">Lisandro & Laryssa</p>
+    <p class="mb-2">Feito com carinho para o nosso novo capítulo</p>
+    <a href="admin.html" class="text-purple-500 hover:text-purple-700 underline font-medium">Área dos Noivos</a>
+  </footer>
+
+  <!-- MODAL MAIOR E MAIS LEGÍVEL -->
+  <div id="modal" class="fixed inset-0 bg-purple-950/50 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-5 z-50">
+    <div class="bg-white rounded-[2rem] max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-purple-100 max-h-[94vh] overflow-y-auto relative">
+      <button onclick="fecharModal()" aria-label="Fechar"
+        class="absolute top-5 right-5 w-10 h-10 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-900 font-bold flex items-center justify-center transition cursor-pointer">
+        ✕
+      </button>
+
+      <span class="inline-block text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-100 px-3.5 py-1 rounded-full">
+        Presentear os Noivos
+      </span>
+      <h2 id="modal-titulo" class="font-editorial text-3xl sm:text-4xl font-bold text-purple-950 mt-2"></h2>
+      <p id="modal-valor" class="text-2xl font-bold text-purple-600 mt-1 mb-5"></p>
+
+      <!-- DADOS DO CONVIDADO -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5 bg-gradient-to-r from-purple-50/80 to-sky-50/80 p-4 rounded-2xl border border-purple-100">
+        <div>
+          <label class="block text-xs font-bold text-purple-950 mb-1">Seu Nome *</label>
+          <input type="text" id="convidado-nome" placeholder="Ex: João e Maria"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400 bg-white">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-purple-950 mb-1">Recado para os noivos</label>
+          <input type="text" id="convidado-msg" placeholder="Muitas felicidades!"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400 bg-white">
+        </div>
+      </div>
+
+      <!-- ABAS DE PAGAMENTO -->
+      <div class="grid grid-cols-3 gap-2.5 mb-6">
+        <button onclick="selecionarAba('pix')" id="tab-pix"
+          class="py-3 px-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-purple-600 bg-purple-50 text-purple-800 transition cursor-pointer">
+          PIX / QR Code
+        </button>
+        <button onclick="selecionarAba('cartao')" id="tab-cartao"
+          class="py-3 px-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 text-slate-600 hover:border-sky-300 transition cursor-pointer">
+          Débito / Crédito
+        </button>
+        <button onclick="selecionarAba('livre')" id="tab-livre"
+          class="py-3 px-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 text-slate-600 hover:border-sky-300 transition cursor-pointer">
+          Comprar Onde Quiser
+        </button>
+      </div>
+
+     <!-- ABA 1: QR CODE AJUSTADO -->
+      <div id="box-pix" class="text-center space-y-3 py-1">
+        <p class="text-xs sm:text-sm font-medium text-slate-600">
+          Aponte a câmera do seu banco para o QR Code abaixo e informe o valor:
+        </p>
+        <div class="w-64 h-64 sm:w-72 sm:h-72 mx-auto rounded-3xl border-2 border-sky-200 bg-white shadow-inner p-2 flex items-center justify-center">
+          <img id="img-qrcode" src="qrcode-pix.jpeg" alt="QR Code PIX Mercado Pago"
+            class="w-full h-full object-contain scale-100" />
+        </div>
+        <p class="text-[11px] text-slate-400">Instituição: Mercado Pago</p>
+      </div>
+
+      <!-- ABA 2: CARTÃO -->
+      <div id="box-cartao" class="hidden text-center space-y-4 py-6 bg-sky-50/50 rounded-2xl border border-sky-100 px-4">
+        <p class="text-sm text-slate-600 max-w-md mx-auto">
+          Prefere pagar no <strong>Cartão de Crédito</strong> ou <strong>Débito</strong>? Abra o link seguro do Mercado Pago abaixo:
+        </p>
+        <a id="btn-link-pagamento" href="https://link.mercadopago.com.br/casamentolihelary" target="_blank" rel="noopener noreferrer"
+          class="inline-block w-full max-w-sm py-3.5 px-6 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm shadow-md transition">
+          Abrir Link de Pagamento →
+        </a>
+      </div>
+
+      <!-- ABA 3: COMPRAR ONDE QUISER -->
+      <div id="box-livre" class="hidden space-y-4 py-2">
+        <p class="text-xs sm:text-sm text-purple-950 bg-purple-50 p-3.5 rounded-2xl border border-purple-100">
+          Você pode comprar onde achar melhor (loja online ou física). Se quiser, diga onde pretende comprar:
+        </p>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Onde você vai comprar? (opcional)</label>
+          <input type="text" id="onde-comprar" placeholder="Ex: Mercado Livre, Magazine Luiza, loja física..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 text-sm bg-white">
+        </div>
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 text-xs sm:text-sm text-sky-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-xs uppercase tracking-wider text-sky-700 mb-0.5">Endereço de Entrega</p>
+            <p id="texto-endereco">Rua Bom Jesus da Lapa, 6 - Várzea, Recife - PE</p>
+          </div>
+          <button onclick="copiarEndereco()" type="button"
+            class="px-3.5 py-2 rounded-xl bg-white border border-sky-200 text-purple-700 hover:bg-purple-50 font-bold text-xs shrink-0 cursor-pointer">
+            Copiar endereço
+          </button>
+        </div>
+      </div>
+
+      <!-- CONFIRMAR -->
+      <div class="mt-6 pt-4 border-t border-slate-100">
+        <button onclick="confirmarPresente()" type="button"
+          class="w-full py-4 rounded-2xl bg-gradient-to-r from-purple-600 to-sky-500 hover:brightness-105 text-white font-bold text-sm shadow-lg shadow-purple-500/20 transition cursor-pointer">
+          Confirmar e Enviar Recado ✓
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      SUPABASE_URL: 'https://qcxplluasqsczzatkbqn.supabase.co',
+      SUPABASE_KEY: 'sb_publishable_v89pD_wVYYyl8991Oh38Ew_EIIxlua1',
+      FOTO_CASAL_URL: 'casal-capa.jpg', // Coloque uma foto de vocês com esse nome na pasta (ou troque o link)
+      LINK_PAGAMENTO: 'https://link.mercadopago.com.br/casamentolihelary',
+      ENDERECO_PADRAO: 'Rua Bom Jesus da Lapa, 6 - Várzea, Recife - PE'
+    };
+
+    const ITENS_EXEMPLO = [
+      {
+        id: 'demo-1',
+        titulo: 'Jogo de Panelas Antiaderente',
+        valor: 289.90,
+        imagem_url: 'https://placehold.co/600x450/F3E8FF/581C87?text=Jogo+de+Panelas',
+        reservado: false
+      },
+      {
+        id: 'demo-2',
+        titulo: 'Jogo de Cama Casal Percal',
+        valor: 210.00,
+        imagem_url: 'https://placehold.co/600x450/E0F2FE/0369A1?text=Jogo+de+Cama',
+        reservado: false
+      },
+      {
+        id: 'demo-3',
+        titulo: 'Cafeteira Elétrica',
+        valor: 165.00,
+        imagem_url: 'https://placehold.co/600x450/F3E8FF/581C87?text=Cafeteira',
+        reservado: false
+      }
+    ];
+
+    const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+    let listaPresentes = [];
+    let usandoExemplo = false;
+    let filtroAtual = 'todos';
+    let itemSelecionado = null;
+    let modoDoacao = false;
+    let enderecoAtual = CONFIG.ENDERECO_PADRAO;
+
+    document.getElementById('img-fundo-casal').src = CONFIG.FOTO_CASAL_URL;
+
+    async function carregarConfiguracoes() {
+      try {
+        const { data, error } = await sb.from('config_casamento').select('*').eq('id', 1).single();
+        if (!error && data && data.endereco_entrega) {
+          enderecoAtual = data.endereco_entrega;
+          document.getElementById('texto-endereco').innerText = enderecoAtual;
+        }
+      } catch (_) {}
+    }
+
+    async function carregarPresentes() {
+      const { data, error } = await sb.from('presentes_casamento').select('*');
+      if (error || !data || data.length === 0) {
+        usandoExemplo = true;
+        listaPresentes = ITENS_EXEMPLO;
+      } else {
+        usandoExemplo = false;
+        listaPresentes = data.filter(i => i.titulo !== 'Doação / Contribuição');
+      }
+      renderizarLista();
+    }
+
+    function filtrar(tipo) {
+      filtroAtual = tipo;
+      document.getElementById('btn-todos').className = tipo === 'todos'
+        ? 'px-4 py-2 rounded-xl text-sm font-semibold bg-purple-600 text-white shadow-sm transition cursor-pointer'
+        : 'px-4 py-2 rounded-xl text-sm font-semibold bg-sky-100/80 text-sky-800 hover:bg-sky-100 transition cursor-pointer';
+      document.getElementById('btn-disponiveis').className = tipo === 'disponiveis'
+        ? 'px-4 py-2 rounded-xl text-sm font-semibold bg-purple-600 text-white shadow-sm transition cursor-pointer'
+        : 'px-4 py-2 rounded-xl text-sm font-semibold bg-sky-100/80 text-sky-800 hover:bg-sky-100 transition cursor-pointer';
+      renderizarLista();
+    }
+
+    function renderizarLista() {
+      const grid = document.getElementById('grid-presentes');
+      const ordem = document.getElementById('ordenar').value;
+
+      let itens = [...listaPresentes];
+      if (filtroAtual === 'disponiveis') itens = itens.filter(i => !i.reservado);
+      itens.sort((a, b) => ordem === 'menor' ? a.valor - b.valor : b.valor - a.valor);
+
+      if (!itens.length) {
+        grid.innerHTML = `<p class="col-span-full text-center text-slate-400 py-12">Nenhum presente encontrado neste filtro.</p>`;
+        return;
+      }
+
+      grid.innerHTML = itens.map(item => `
+        <article class="bg-white rounded-[1.75rem] border ${item.reservado ? 'border-slate-200 opacity-75' : 'border-purple-100 hover:border-purple-300 hover:shadow-xl hover:-translate-y-1'} overflow-hidden shadow-sm transition duration-300 flex flex-col">
+          <div class="relative h-56 bg-gradient-to-br from-purple-100/60 via-sky-50 to-white flex items-center justify-center overflow-hidden">
+            <img src="${item.imagem_url || 'https://placehold.co/600x450/F3E8FF/581C87?text=Presente'}" alt="${item.titulo}" class="w-full h-full object-cover">
+            ${item.reservado
+              ? `<span class="absolute top-3.5 right-3.5 px-3.5 py-1 rounded-full text-xs font-bold bg-purple-950/85 text-white shadow-sm">Já Presenteado</span>`
+              : `<span class="absolute top-3.5 right-3.5 px-3.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-900 shadow-sm">Disponível</span>`
+            }
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <h3 class="font-bold text-lg text-purple-950 mb-3 leading-snug">${item.titulo}</h3>
+            <div>
+              <p class="text-2xl font-bold text-purple-600 mb-4">
+                ${Number(item.valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+              </p>
+              <button
+                onclick='abrirModalItem(${JSON.stringify(item).replace(/'/g, "'")})'
+                ${item.reservado ? 'disabled' : ''}
+                class="w-full py-3 rounded-xl font-bold text-sm transition cursor-pointer ${item.reservado
+                  ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                  : 'bg-purple-600 hover:bg-purple-700 text-white shadow-sm'}">
+                ${item.reservado ? 'Indisponível' : 'Escolher Presente'}
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function abrirModalItem(item) {
+      modoDoacao = false;
+      itemSelecionado = item;
+      document.getElementById('modal-titulo').innerText = item.titulo;
+      document.getElementById('modal-valor').innerText = Number(item.valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      document.getElementById('tab-livre').classList.remove('hidden');
+      selecionarAba('pix');
+      document.getElementById('modal').classList.remove('hidden');
+      document.getElementById('modal').classList.add('flex');
+    }
+
+    function abrirModalDoacao() {
+      modoDoacao = true;
+      itemSelecionado = null;
+      document.getElementById('modal-titulo').innerText = 'Doação / Contribuição Livre';
+      document.getElementById('modal-valor').innerText = 'Você escolhe o valor';
+      document.getElementById('tab-livre').classList.add('hidden');
+      selecionarAba('pix');
+      document.getElementById('modal').classList.remove('hidden');
+      document.getElementById('modal').classList.add('flex');
+    }
+
+    function fecharModal() {
+      document.getElementById('modal').classList.add('hidden');
+      document.getElementById('modal').classList.remove('flex');
+    }
+
+    function selecionarAba(aba) {
+      ['pix', 'cartao', 'livre'].forEach(a => {
+        document.getElementById(`box-${a}`).classList.toggle('hidden', a !== aba);
+        const tab = document.getElementById(`tab-${a}`);
+        tab.className = a === aba
+          ? 'py-3 px-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-purple-600 bg-purple-50 text-purple-800 transition cursor-pointer'
+          : 'py-3 px-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 text-slate-600 hover:border-sky-300 transition cursor-pointer';
+      });
+    }
+
+    function copiarEndereco() {
+      navigator.clipboard.writeText(enderecoAtual);
+      alert('Endereço copiado!');
+    }
+
+    async function confirmarPresente() {
+      const nome = document.getElementById('convidado-nome').value.trim();
+      const onde = document.getElementById('onde-comprar').value.trim();
+      let mensagem = document.getElementById('convidado-msg').value.trim();
+      if (onde) mensagem = mensagem ? `${mensagem} (Local: ${onde})` : `Local: ${onde}`;
+
+      if (!nome) return alert('Por favor, informe seu nome antes de confirmar.');
+
+      if (usandoExemplo) {
+        if (!modoDoacao && itemSelecionado) {
+          itemSelecionado.reservado = true;
+          listaPresentes = listaPresentes.map(i => i.id === itemSelecionado.id ? { ...i, reservado: true } : i);
+        }
+        alert(`Obrigado, ${nome}! (Modo prévia: cadastre os itens reais no admin.html ou Supabase para salvar no banco).`);
+        document.getElementById('convidado-nome').value = '';
+        document.getElementById('convidado-msg').value = '';
+        document.getElementById('onde-comprar').value = '';
+        fecharModal();
+        renderizarLista();
+        return;
+      }
+
+      if (modoDoacao) {
+        const { error } = await sb.from('presentes_casamento').insert([{
+          titulo: 'Doação / Contribuição',
+          valor: 0,
+          reservado: true,
+          comprado_por: nome,
+          mensagem
+        }]);
+        if (error) return alert('Erro ao registrar.');
+      } else {
+        const { error } = await sb
+          .from('presentes_casamento')
+          .update({ reservado: true, comprado_por: nome, mensagem })
+          .eq('id', itemSelecionado.id);
+        if (error) return alert('Erro ao registrar presente.');
+      }
+
+      alert(`Obrigado, ${nome}! Carinho registrado.`);
+      document.getElementById('convidado-nome').value = '';
+      document.getElementById('convidado-msg').value = '';
+      document.getElementById('onde-comprar').value = '';
+      fecharModal();
+      carregarPresentes();
+    }
+
+    carregarConfiguracoes();
+    carregarPresentes();
+  </script>
+</body>
+</html>

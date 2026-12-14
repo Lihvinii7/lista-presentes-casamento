@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerenciar Lista - Lisandro & Laryssa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F8FAFC; }</style>
+</head>
+<body class="text-slate-700 antialiased">
+
+  <!-- LOGIN -->
+  <div id="tela-login" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white p-8 rounded-3xl shadow-lg border border-purple-100 max-w-sm w-full text-center space-y-4">
+      <span class="px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-700">Área dos Noivos</span>
+      <h1 class="text-xl font-bold text-purple-950">Lisandro & Laryssa</h1>
+      <input type="password" id="input-senha" placeholder="Senha de acesso" class="w-full px-4 py-3 rounded-xl border border-purple-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400">
+      <button onclick="entrar()" class="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm">Entrar</button>
+      <a href="index.html" class="block text-xs text-slate-400 underline pt-2">← Voltar para a lista</a>
+    </div>
+  </div>
+
+  <!-- PAINEL -->
+  <div id="painel" class="hidden max-w-3xl mx-auto p-4 py-8 space-y-8">
+    <div class="flex items-center justify-between">
+      <h1 class="text-2xl font-bold text-purple-950">Gerenciar Presentes</h1>
+      <a href="index.html" class="px-4 py-2 rounded-xl bg-sky-100 text-sky-800 text-xs font-bold">Ver Lista →</a>
+    </div>
+
+    <!-- CONFIGURAÇÃO DE ENDEREÇO E QR CODE -->
+    <div class="bg-white p-6 rounded-3xl shadow-sm border border-sky-100 space-y-4">
+      <h2 class="font-bold text-sky-800 text-base">⚙️ Endereço de Entrega & QR Code PIX</h2>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">Endereço para receber presentes</label>
+        <input type="text" id="edit-endereco" placeholder="Rua Bom Jesus da Lapa, 6 - Várzea, Recife - PE" class="w-full px-3 py-2.5 rounded-xl border border-sky-200 text-sm">
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">Trocar / Enviar Imagem do QR Code PIX</label>
+        <input type="file" id="arquivo-qrcode" accept="image/*" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100">
+        <img id="preview-qrcode-atual" class="hidden mt-3 h-28 w-28 object-contain rounded-xl border border-sky-200 p-1">
+      </div>
+
+      <button onclick="salvarConfig()" id="btn-salvar-config" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-sm">
+        Atualizar Endereço / QR Code ✓
+      </button>
+    </div>
+
+    <!-- FORMULÁRIO DE NOVO PRESENTE -->
+    <form onsubmit="salvarPresente(event)" class="bg-white p-6 rounded-3xl shadow-sm border border-purple-100 space-y-4">
+      <h2 class="font-bold text-purple-800 text-base">+ Adicionar Presente</h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold mb-1">Nome do Presente *</label>
+          <input type="text" id="titulo" required placeholder="Ex: Jogo de Lençol Casal" class="w-full px-3 py-2.5 rounded-xl border border-purple-200 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Valor (R$) *</label>
+          <input type="number" id="valor" required step="0.01" placeholder="180.00" class="w-full px-3 py-2.5 rounded-xl border border-purple-200 text-sm">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">Foto do Produto (Galeria ou Câmera)</label>
+        <input type="file" id="arquivo-foto" accept="image/*" onchange="previewFoto(event)" class="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100">
+        <img id="img-preview" class="hidden mt-3 h-32 w-32 object-cover rounded-2xl border border-purple-200">
+      </div>
+
+      <button type="submit" id="btn-salvar" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-purple-600 to-sky-500 text-white font-bold text-sm shadow-md">
+        Salvar Presente ✓
+      </button>
+    </form>
+
+    <!-- LISTA DE ITENS -->
+    <div class="space-y-3">
+      <h2 class="font-bold text-slate-800 text-base">Itens e Contribuições</h2>
+      <div id="lista-admin" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      SUPABASE_URL: 'https://qcxplluasqsczzatkbqn.supabase.co',
+      SUPABASE_KEY: 'sb_publishable_v89pD_wVYYyl8991Oh38Ew_EIIxlua1',
+      SENHA_NOIVOS: 'casamento2026'
+    };
+
+    const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+
+    function entrar() {
+      if (document.getElementById('input-senha').value === CONFIG.SENHA_NOIVOS) {
+        document.getElementById('tela-login').classList.add('hidden');
+        document.getElementById('painel').classList.remove('hidden');
+        carregarConfig();
+        carregarTudo();
+      } else {
+        alert('Senha incorreta!');
+      }
+    }
+
+    async function carregarConfig() {
+      const { data } = await sb.from('config_casamento').select('*').eq('id', 1).single();
+      if (data) {
+        document.getElementById('edit-endereco').value = data.endereco_entrega || '';
+        if (data.qrcode_url) {
+          const img = document.getElementById('preview-qrcode-atual');
+          img.src = data.qrcode_url;
+          img.classList.remove('hidden');
+        }
+      }
+    }
+
+    async function salvarConfig() {
+      const btn = document.getElementById('btn-salvar-config');
+      btn.disabled = true;
+      btn.innerText = 'Salvando...';
+
+      const endereco = document.getElementById('edit-endereco').value.trim();
+      const arquivoQr = document.getElementById('arquivo-qrcode').files[0];
+      const updates = { endereco_entrega: endereco };
+
+      if (arquivoQr) {
+        const ext = arquivoQr.name.split('.').pop();
+        const nomeQr = `qrcode-${Date.now()}.${ext}`;
+        const { error: upErr } = await sb.storage.from('presentes-fotos').upload(nomeQr, arquivoQr);
+        if (upErr) {
+          btn.disabled = false;
+          btn.innerText = 'Atualizar Endereço / QR Code ✓';
+          return alert('Erro ao enviar QR Code: ' + upErr.message);
+        }
+        const { data: urlData } = sb.storage.from('presentes-fotos').getPublicUrl(nomeQr);
+        updates.qrcode_url = urlData.publicUrl;
+      }
+
+      const { error } = await sb.from('config_casamento').update(updates).eq('id', 1);
+      btn.disabled = false;
+      btn.innerText = 'Atualizar Endereço / QR Code ✓';
+
+      if (error) return alert('Erro ao atualizar: ' + error.message);
+      alert('Endereço e QR Code atualizados!');
+      carregarConfig();
+    }
+
+    function previewFoto(event) {
+      const file = event.target.files[0];
+      const img = document.getElementById('img-preview');
+      if (file) {
+        img.src = URL.createObjectURL(file);
+        img.classList.remove('hidden');
+      } else {
+        img.classList.add('hidden');
+      }
+    }
+
+    async function salvarPresente(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-salvar');
+      btn.disabled = true;
+      btn.innerText = 'Salvando...';
+
+      let imagemUrl = null;
+      const arquivo = document.getElementById('arquivo-foto').files[0];
+
+      if (arquivo) {
+        const extensao = arquivo.name.split('.').pop();
+        const nomeArquivo = `${Date.now()}.${extensao}`;
+        const { error: uploadError } = await sb.storage
+          .from('presentes-fotos')
+          .upload(nomeArquivo, arquivo);
+
+        if (uploadError) {
+          btn.disabled = false;
+          btn.innerText = 'Salvar Presente ✓';
+          return alert('Erro ao enviar foto: ' + uploadError.message);
+        }
+
+        const { data: publicUrlData } = sb.storage
+          .from('presentes-fotos')
+          .getPublicUrl(nomeArquivo);
+        imagemUrl = publicUrlData.publicUrl;
+      }
+
+      const novo = {
+        titulo: document.getElementById('titulo').value.trim(),
+        valor: parseFloat(document.getElementById('valor').value),
+        imagem_url: imagemUrl,
+        reservado: false
+      };
+
+      const { error } = await sb.from('presentes_casamento').insert([novo]);
+      btn.disabled = false;
+      btn.innerText = 'Salvar Presente ✓';
+
+      if (error) return alert('Erro ao salvar: ' + error.message);
+
+      e.target.reset();
+      document.getElementById('img-preview').classList.add('hidden');
+      alert('Presente salvo!');
+      carregarTudo();
+    }
+
+    async function carregarTudo() {
+      const { data } = await sb.from('presentes_casamento').select('*').order('created_at', { ascending: false });
+      const container = document.getElementById('lista-admin');
+      if (!data || !data.length) {
+        container.innerHTML = `<p class="text-sm text-slate-400">Nenhum item ainda.</p>`;
+        return;
+      }
+
+      container.innerHTML = data.map(item => `
+        <div class="bg-white p-4 rounded-2xl border ${item.reservado ? 'border-sky-200 bg-sky-50/30' : 'border-purple-100'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            ${item.imagem_url ? `<img src="${item.imagem_url}" class="w-12 h-12 rounded-xl object-cover border border-purple-100">` : ''}
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-800">${item.titulo}</span>
+                <span class="text-xs font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">
+                  ${Number(item.valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                </span>
+              </div>
+              ${item.reservado
+                ? `<p class="text-xs text-sky-800 mt-1"><strong>Por:</strong> ${item.comprado_por} ${item.mensagem ? `— <em>"${item.mensagem}"</em>` : ''}</p>`
+                : `<p class="text-xs text-slate-400 mt-1">Disponível</p>`
+              }
+            </div>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            ${item.reservado && item.titulo !== 'Doação / Contribuição' ? `<button onclick="reativar('${item.id}')" class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">Liberar</button>` : ''}
+            <button onclick="excluir('${item.id}')" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-bold">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function reativar(id) {
+      await sb.from('presentes_casamento').update({ reservado: false, comprado_por: null, mensagem: null }).eq('id', id);
+      carregarTudo();
+    }
+
+    async function excluir(id) {
+      if (!confirm('Excluir este item?')) return;
+      await sb.from('presentes_casamento').delete().eq('id', id);
+      carregarTudo();
+    }
+  </script>
+</body>
+</html>
