@@ -29,23 +29,39 @@
       <a href="index.html" class="px-4 py-2 rounded-xl bg-sky-100 text-sky-800 text-xs font-bold">Ver Lista →</a>
     </div>
 
-    <!-- CONFIGURAÇÃO DE ENDEREÇO E QR CODE -->
+    <!-- CONFIGURAÇÕES: FOTO DO CASAL, CHAVE PIX E ENDEREÇO -->
     <div class="bg-white p-6 rounded-3xl shadow-sm border border-sky-100 space-y-4">
-      <h2 class="font-bold text-sky-800 text-base">⚙️ Endereço de Entrega & QR Code PIX</h2>
+      <h2 class="font-bold text-sky-800 text-base">⚙️ Foto do Casal, Chave PIX & Endereço</h2>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">Foto do Casal (Capa do Site)</label>
+        <input type="file" id="arquivo-casal" accept="image/*" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100">
+        <img id="preview-casal-atual" src="casal-capa.jpeg" onerror="this.classList.add('hidden')" class="mt-3 h-28 w-28 object-cover rounded-2xl border border-purple-200">
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Tipo da Chave PIX</label>
+          <select id="edit-pix-tipo" class="w-full px-3 py-2.5 rounded-xl border border-sky-200 text-sm bg-white">
+            <option value="Telefone">Telefone</option>
+            <option value="CPF">CPF</option>
+            <option value="E-mail">E-mail</option>
+            <option value="Chave Aleatória">Chave Aleatória</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold mb-1">Chave PIX Digitada</label>
+          <input type="text" id="edit-pix-chave" placeholder="Ex: (81) 99999-9999 ou 000.000.000-00" class="w-full px-3 py-2.5 rounded-xl border border-sky-200 text-sm">
+        </div>
+      </div>
 
       <div>
         <label class="block text-xs font-semibold mb-1">Endereço para receber presentes</label>
-        <input type="text" id="edit-endereco" placeholder="Rua Bom Jesus da Lapa, 6 - Várzea, Recife - PE" class="w-full px-3 py-2.5 rounded-xl border border-sky-200 text-sm">
+        <input type="text" id="edit-endereco" placeholder="Rua Bom Jesus da Lapa, 6 - Torre, Recife - PE" class="w-full px-3 py-2.5 rounded-xl border border-sky-200 text-sm">
       </div>
 
-      <div>
-        <label class="block text-xs font-semibold mb-1">Trocar / Enviar Imagem do QR Code PIX</label>
-        <input type="file" id="arquivo-qrcode" accept="image/*" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100">
-        <img id="preview-qrcode-atual" class="hidden mt-3 h-28 w-28 object-contain rounded-xl border border-sky-200 p-1">
-      </div>
-
-      <button onclick="salvarConfig()" id="btn-salvar-config" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-sm">
-        Atualizar Endereço / QR Code ✓
+      <button onclick="salvarConfig()" id="btn-salvar-config" class="px-5 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-sm">
+        Salvar Configurações ✓
       </button>
     </div>
 
@@ -105,10 +121,12 @@
     async function carregarConfig() {
       const { data } = await sb.from('config_casamento').select('*').eq('id', 1).single();
       if (data) {
-        document.getElementById('edit-endereco').value = data.endereco_entrega || '';
-        if (data.qrcode_url) {
-          const img = document.getElementById('preview-qrcode-atual');
-          img.src = data.qrcode_url;
+        document.getElementById('edit-endereco').value = data.endereco_entrega || 'Rua Bom Jesus da Lapa, 6 - Torre, Recife - PE';
+        document.getElementById('edit-pix-tipo').value = data.pix_tipo || 'Telefone';
+        document.getElementById('edit-pix-chave').value = data.pix_chave || '';
+        if (data.foto_casal_url) {
+          const img = document.getElementById('preview-casal-atual');
+          img.src = data.foto_casal_url;
           img.classList.remove('hidden');
         }
       }
@@ -119,29 +137,32 @@
       btn.disabled = true;
       btn.innerText = 'Salvando...';
 
-      const endereco = document.getElementById('edit-endereco').value.trim();
-      const arquivoQr = document.getElementById('arquivo-qrcode').files[0];
-      const updates = { endereco_entrega: endereco };
+      const updates = {
+        endereco_entrega: document.getElementById('edit-endereco').value.trim(),
+        pix_tipo: document.getElementById('edit-pix-tipo').value,
+        pix_chave: document.getElementById('edit-pix-chave').value.trim()
+      };
 
-      if (arquivoQr) {
-        const ext = arquivoQr.name.split('.').pop();
-        const nomeQr = `qrcode-${Date.now()}.${ext}`;
-        const { error: upErr } = await sb.storage.from('presentes-fotos').upload(nomeQr, arquivoQr);
+      const arquivoCasal = document.getElementById('arquivo-casal').files[0];
+      if (arquivoCasal) {
+        const ext = arquivoCasal.name.split('.').pop();
+        const nomeCasal = `casal-${Date.now()}.${ext}`;
+        const { error: upErr } = await sb.storage.from('presentes-fotos').upload(nomeCasal, arquivoCasal);
         if (upErr) {
           btn.disabled = false;
-          btn.innerText = 'Atualizar Endereço / QR Code ✓';
-          return alert('Erro ao enviar QR Code: ' + upErr.message);
+          btn.innerText = 'Salvar Configurações ✓';
+          return alert('Erro ao enviar foto do casal: ' + upErr.message);
         }
-        const { data: urlData } = sb.storage.from('presentes-fotos').getPublicUrl(nomeQr);
-        updates.qrcode_url = urlData.publicUrl;
+        const { data: urlData } = sb.storage.from('presentes-fotos').getPublicUrl(nomeCasal);
+        updates.foto_casal_url = urlData.publicUrl;
       }
 
       const { error } = await sb.from('config_casamento').update(updates).eq('id', 1);
       btn.disabled = false;
-      btn.innerText = 'Atualizar Endereço / QR Code ✓';
+      btn.innerText = 'Salvar Configurações ✓';
 
-      if (error) return alert('Erro ao atualizar: ' + error.message);
-      alert('Endereço e QR Code atualizados!');
+      if (error) return alert('Erro ao salvar: ' + error.message);
+      alert('Configurações salvas!');
       carregarConfig();
     }
 
