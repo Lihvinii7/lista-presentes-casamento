@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gerenciar Lista - Laryssa & Lisandro</title>
   <link rel="icon" type="image/jpeg" href="brasao-casamento.jpeg?v=2" />
-<link rel="apple-touch-icon" href="brasao-casamento.jpeg?v=2" />
+  <link rel="apple-touch-icon" href="brasao-casamento.jpeg?v=2" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -38,7 +38,7 @@
       <div>
         <label class="block text-xs font-semibold mb-1">Foto do Casal (Capa do Site)</label>
         <input type="file" id="arquivo-casal" accept="image/*" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100">
-        <img id="preview-casal-atual" src="casal-capa.jpeg" onerror="this.classList.add('hidden')" class="mt-3 h-28 w-28 object-cover rounded-2xl border border-purple-200">
+        <img id="preview-casal-atual" src="casal-capa.jpeg" onerror="this.classList.add('hidden')" class="mt-3 h-28 w-28 object-cover object-top rounded-2xl border border-purple-200">
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -85,7 +85,7 @@
       <div>
         <label class="block text-xs font-semibold mb-1">Foto do Produto (Galeria ou Câmera)</label>
         <input type="file" id="arquivo-foto" accept="image/*" onchange="previewFoto(event)" class="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100">
-        <img id="img-preview" class="hidden mt-3 h-32 w-32 object-cover rounded-2xl border border-purple-200">
+        <img id="img-preview" class="hidden mt-3 h-32 w-32 object-contain bg-white p-2 rounded-2xl border border-purple-200">
       </div>
 
       <button type="submit" id="btn-salvar" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-purple-600 to-sky-500 text-white font-bold text-sm shadow-md">
@@ -100,6 +100,56 @@
     </div>
   </div>
 
+  <!-- MODAL PARA ALTERAR / EDITAR PRESENTE -->
+  <div id="modal-editar" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <form onsubmit="salvarEdicaoPresente(event)" class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-purple-100 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg text-purple-950">Alterar Presente</h3>
+        <button type="button" onclick="fecharModalEditar()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+
+      <input type="hidden" id="edit-id" />
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold mb-1">Nome do Presente *</label>
+          <input type="text" id="edit-titulo" required class="w-full px-3 py-2.5 rounded-xl border border-purple-200 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Valor (R$) *</label>
+          <input type="number" id="edit-valor" required step="0.01" class="w-full px-3 py-2.5 rounded-xl border border-purple-200 text-sm">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">Nova Foto (opcional — deixe vazio para manter a atual)</label>
+        <input type="file" id="edit-arquivo-foto" accept="image/*" onchange="previewEdicaoFoto(event)" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100">
+        <img id="edit-img-preview" class="hidden mt-2 h-24 w-24 object-contain bg-white p-2 rounded-xl border border-purple-200">
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <input type="checkbox" id="edit-reservado" class="rounded border-purple-300 text-purple-600 focus:ring-purple-400">
+        <label for="edit-reservado" class="text-xs font-semibold text-slate-700">Marcar como já presenteado</label>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Presenteado por</label>
+          <input type="text" id="edit-comprado-por" placeholder="Opcional" class="w-full px-3 py-2 rounded-xl border border-purple-200 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Recado</label>
+          <input type="text" id="edit-mensagem" placeholder="Opcional" class="w-full px-3 py-2 rounded-xl border border-purple-200 text-sm">
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="fecharModalEditar()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Cancelar</button>
+        <button type="submit" id="btn-salvar-edicao" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs">Salvar Alterações ✓</button>
+      </div>
+    </form>
+  </div>
+
   <script>
     const CONFIG = {
       SUPABASE_URL: 'https://qcxplluasqsczzatkbqn.supabase.co',
@@ -108,6 +158,7 @@
     };
 
     const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+    let itensAdminCache = [];
 
     function entrar() {
       if (document.getElementById('input-senha').value === CONFIG.SENHA_NOIVOS) {
@@ -226,18 +277,110 @@
       carregarTudo();
     }
 
+    function abrirModalEditar(id) {
+      const item = itensAdminCache.find(i => String(i.id) === String(id));
+      if (!item) return;
+
+      document.getElementById('edit-id').value = item.id;
+      document.getElementById('edit-titulo').value = item.titulo || '';
+      document.getElementById('edit-valor').value = item.valor ?? '';
+      document.getElementById('edit-reservado').checked = Boolean(item.reservado);
+      document.getElementById('edit-comprado-por').value = item.comprado_por || '';
+      document.getElementById('edit-mensagem').value = item.mensagem || '';
+      document.getElementById('edit-arquivo-foto').value = '';
+
+      const preview = document.getElementById('edit-img-preview');
+      if (item.imagem_url) {
+        preview.src = item.imagem_url;
+        preview.classList.remove('hidden');
+      } else {
+        preview.classList.add('hidden');
+      }
+
+      const modal = document.getElementById('modal-editar');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function fecharModalEditar() {
+      const modal = document.getElementById('modal-editar');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function previewEdicaoFoto(event) {
+      const file = event.target.files[0];
+      const img = document.getElementById('edit-img-preview');
+      if (file) {
+        img.src = URL.createObjectURL(file);
+        img.classList.remove('hidden');
+      }
+    }
+
+    async function salvarEdicaoPresente(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-salvar-edicao');
+      btn.disabled = true;
+      btn.innerText = 'Salvando...';
+
+      const id = document.getElementById('edit-id').value;
+      const atual = itensAdminCache.find(i => String(i.id) === String(id));
+      let imagemUrl = atual ? atual.imagem_url : null;
+
+      const novoArquivo = document.getElementById('edit-arquivo-foto').files[0];
+      if (novoArquivo) {
+        const extensao = novoArquivo.name.split('.').pop();
+        const nomeArquivo = `edit-${Date.now()}.${extensao}`;
+        const { error: uploadError } = await sb.storage
+          .from('presentes-fotos')
+          .upload(nomeArquivo, novoArquivo);
+
+        if (uploadError) {
+          btn.disabled = false;
+          btn.innerText = 'Salvar Alterações ✓';
+          return alert('Erro ao enviar foto: ' + uploadError.message);
+        }
+
+        const { data: publicUrlData } = sb.storage
+          .from('presentes-fotos')
+          .getPublicUrl(nomeArquivo);
+        imagemUrl = publicUrlData.publicUrl;
+      }
+
+      const reservado = document.getElementById('edit-reservado').checked;
+      const updates = {
+        titulo: document.getElementById('edit-titulo').value.trim(),
+        valor: parseFloat(document.getElementById('edit-valor').value),
+        imagem_url: imagemUrl,
+        reservado,
+        comprado_por: reservado ? (document.getElementById('edit-comprado-por').value.trim() || null) : null,
+        mensagem: reservado ? (document.getElementById('edit-mensagem').value.trim() || null) : null
+      };
+
+      const { error } = await sb.from('presentes_casamento').update(updates).eq('id', id);
+      btn.disabled = false;
+      btn.innerText = 'Salvar Alterações ✓';
+
+      if (error) return alert('Erro ao alterar presente: ' + error.message);
+
+      fecharModalEditar();
+      alert('Presente alterado com sucesso!');
+      carregarTudo();
+    }
+
     async function carregarTudo() {
       const { data } = await sb.from('presentes_casamento').select('*').order('created_at', { ascending: false });
+      itensAdminCache = data || [];
       const container = document.getElementById('lista-admin');
-      if (!data || !data.length) {
+      if (!itensAdminCache.length) {
         container.innerHTML = `<p class="text-sm text-slate-400">Nenhum item ainda.</p>`;
         return;
       }
 
-      container.innerHTML = data.map(item => `
+      container.innerHTML = itensAdminCache.map(item => `
         <div class="bg-white p-4 rounded-2xl border ${item.reservado ? 'border-sky-200 bg-sky-50/30' : 'border-purple-100'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            ${item.imagem_url ? `<img src="${item.imagem_url}" class="w-12 h-12 rounded-xl object-cover border border-purple-100">` : ''}
+            ${item.imagem_url ? `<img src="${item.imagem_url}" class="w-12 h-12 rounded-xl object-contain bg-white p-1 border border-purple-100">` : ''}
             <div>
               <div class="flex items-center gap-2">
                 <span class="font-bold text-slate-800">${item.titulo}</span>
@@ -246,12 +389,13 @@
                 </span>
               </div>
               ${item.reservado
-                ? `<p class="text-xs text-sky-800 mt-1"><strong>Por:</strong> ${item.comprado_por} ${item.mensagem ? `— <em>"${item.mensagem}"</em>` : ''}</p>`
+                ? `<p class="text-xs text-sky-800 mt-1"><strong>Por:</strong> ${item.comprado_por || 'Confirmado'} ${item.mensagem ? `— <em>"${item.mensagem}"</em>` : ''}</p>`
                 : `<p class="text-xs text-slate-400 mt-1">Disponível</p>`
               }
             </div>
           </div>
           <div class="flex gap-2 shrink-0">
+            <button onclick="abrirModalEditar('${item.id}')" class="px-3 py-1.5 rounded-lg bg-purple-100 text-purple-800 text-xs font-bold">Editar</button>
             ${item.reservado && item.titulo !== 'Doação / Contribuição' ? `<button onclick="reativar('${item.id}')" class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">Liberar</button>` : ''}
             <button onclick="excluir('${item.id}')" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-bold">Excluir</button>
           </div>
