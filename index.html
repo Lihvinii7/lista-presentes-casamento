@@ -55,9 +55,11 @@
           Laryssa & Lisandro
         </h1>
         <div class="text-slate-600 text-sm sm:text-base max-w-xl mb-6 leading-relaxed space-y-2">
-          <p class="font-semibold text-purple-950">Sua presença é um presente muito especial para nós!</p>
+          <p id="frase-boas-vindas" class="font-semibold text-purple-950">Sua presença é um presente muito especial para nós!</p>
           <p>Se desejar nos presentear, você pode escolher um dos itens da nossa lista ou contribuir livremente com qualquer valor.</p>
         </div>
+
+
 
         <!-- BOTÃO CONTRIBUIR COM NOSSO LAR -->
         <button onclick="abrirModalDoacao()" type="button"
@@ -313,13 +315,18 @@
         const paramsURL = new URLSearchParams(window.location.search);
     const isVersao2 = paramsURL.get('v') === '2' || paramsURL.get('clean') === '1';
 
-    function aplicarVersaoPagina() {
+       function aplicarVersaoPagina() {
       if (!isVersao2) return;
 
       const blocoInfo = document.getElementById('bloco-casamento-info');
       const blocoEndereco = document.getElementById('bloco-endereco-livre');
+      const fraseBoasVindas = document.getElementById('frase-boas-vindas');
+
       if (blocoInfo) blocoInfo.classList.add('hidden');
       if (blocoEndereco) blocoEndereco.classList.add('hidden');
+      if (fraseBoasVindas) {
+        fraseBoasVindas.textContent = 'Receber seu carinho e sua lembrança torna esse momento ainda mais especial para nós.';
+      }
 
       document.title = 'Laryssa & Lisandro — Lista de Presentes (v2)';
     }
